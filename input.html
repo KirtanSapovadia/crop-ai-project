@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Input Data — CropAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0d1117;--card:#161b22;--border:#30363d;--accent:#16a34a;--accent-hover:#15803d;--text:#e6edf3;--muted:#8b949e;--radius:8px}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+    .logo{font-size:17px;font-weight:700;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:8px}
+    .logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px}
+    .nav-links{display:flex;align-items:center;gap:4px}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:var(--radius);transition:all .15s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);background:rgba(255,255,255,.06)}
+    .nav-right{display:flex;align-items:center;gap:10px}
+    .wallet-chip{background:#21262d;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;font-family:monospace;color:#4ade80}
+    .btn-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:var(--radius);font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+    .btn-logout:hover{border-color:#f85149;color:#f85149}
+    .page{max-width:860px;margin:0 auto;padding:48px 24px}
+    .breadcrumb{font-size:12px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .breadcrumb a{color:var(--muted);text-decoration:none}
+    .page-title{font-size:28px;font-weight:700;margin-bottom:6px}
+    .page-desc{font-size:14px;color:var(--muted);margin-bottom:32px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media(max-width:680px){.two-col{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+    .card-header{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .card-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px}
+    .card-icon.green{background:rgba(22,163,74,.15)}.card-icon.blue{background:rgba(37,99,235,.15)}
+    .card-title{font-size:14px;font-weight:600}.card-subtitle{font-size:12px;color:var(--muted);margin-top:1px}
+    .card-body{padding:20px}
+    .form-group{margin-bottom:20px}
+    label{display:block;font-size:13px;font-weight:500;margin-bottom:8px}
+    .label-hint{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+    .soil-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+    .soil-card{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius);padding:14px 8px;cursor:pointer;text-align:center;transition:all .15s}
+    .soil-card:hover{border-color:#484f58}
+    .soil-card.selected{border-color:var(--accent);background:rgba(22,163,74,.07)}
+    .soil-emoji{font-size:26px;margin-bottom:6px}
+    .soil-name{font-size:12px;font-weight:600}
+    .soil-desc{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
+    .slider-wrap{margin-bottom:4px}
+    input[type=range]{width:100%;-webkit-appearance:none;height:6px;background:var(--border);border-radius:3px;outline:none;cursor:pointer}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg)}
+    .slider-footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+    .slider-val{font-size:14px;font-weight:700;color:#4ade80}
+    .slider-marks{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+    .hint{font-size:11px;color:var(--muted);margin-top:4px}
+    .btn-analyse{width:100%;background:var(--accent);color:#fff;border:none;padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-analyse:hover{background:var(--accent-hover)}
+    .status-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .status-row:last-child{border-bottom:none;padding-bottom:0}
+    .status-label{color:var(--muted)}.status-val{font-weight:500}
+    .status-val.green{color:#4ade80}.status-val.blue{color:#60a5fa}.status-val.yellow{color:#d2a520}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+    .pill-green{background:rgba(22,163,74,.15);color:#4ade80}
+    .pill-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+    .locked-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(22,163,74,.15);color:#4ade80;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;margin-left:6px}
+    @media(max-width:600px){nav{padding:0 16px}.nav-links a{display:none}.page{padding:32px 16px}}
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="logo" href="dashboard.html"><div class="logo-icon">🌾</div>CropAI</a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="input.html" class="active">Input Data</a>
+      <a href="recommendation.html">Recommendation</a>
+      <a href="history.html">History</a>
+    </div>
+    <div class="nav-right">
+      <div class="wallet-chip" id="nav-wallet">—</div>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="breadcrumb"><a href="dashboard.html">Home</a> › <span>Input Farm Data</span></div>
+    <div class="page-title">Enter Farm Data</div>
+    <div class="page-desc">Provide soil type, temperature and moisture. The AI will recommend the best crop and fertilizer.</div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon green">🌱</div><div><div class="card-title">Farm Conditions</div><div class="card-subtitle">Enter your field data</div></div></div>
+          <div class="card-body">
+
+            <div class="form-group">
+              <label>Farmer Name <span class="label-hint">— from your login</span><span class="locked-badge" id="name-lock-badge" style="display:none;">🔒 Locked on-chain</span></label>
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-size:14px;color:#4ade80;font-family:monospace;" id="name-display">—</div>
+            </div>
+
+            <div class="form-group">
+              <label>Soil Type <span class="label-hint">— click to select</span></label>
+              <div class="soil-grid">
+                <div class="soil-card" id="soil-Clay" onclick="selectSoil('Clay')">
+                  <div class="soil-emoji">🟫</div>
+                  <div class="soil-name">Clay</div>
+                  <div class="soil-desc">Heavy, retains water well, rich nutrients</div>
+                </div>
+                <div class="soil-card" id="soil-Sandy" onclick="selectSoil('Sandy')">
+                  <div class="soil-emoji">🏜️</div>
+                  <div class="soil-name">Sandy</div>
+                  <div class="soil-desc">Light, drains fast, low nutrients</div>
+                </div>
+                <div class="soil-card" id="soil-Loamy" onclick="selectSoil('Loamy')">
+                  <div class="soil-emoji">🌿</div>
+                  <div class="soil-name">Loamy</div>
+                  <div class="soil-desc">Ideal balance, best for farming</div>
+                </div>
+              </div>
+              <div class="hint" id="soil-hint" style="color:var(--muted);">Click a soil type to select</div>
+            </div>
+
+            <div class="form-group">
+              <label>Temperature <span class="label-hint">— in Celsius</span></label>
+              <div class="slider-wrap">
+                <input type="range" id="temp-slider" min="5" max="50" value="25" step="1" oninput="updateTemp(this.value)"/>
+              </div>
+              <div class="slider-footer">
+                <span class="slider-marks" style="flex:1;"><span>5°C Cold</span><span>25°C Warm</span><span>50°C Hot</span></span>
+                <span class="slider-val" id="temp-val">25 °C</span>
+              </div>
+              <div class="hint" id="temp-hint">Moderate temperature — suitable for most crops</div>
+            </div>
+
+            <div class="form-group">
+              <label>Soil Moisture <span class="label-hint">— percentage</span></label>
+              <div class="slider-wrap">
+                <input type="range" id="moisture-slider" min="10" max="90" value="50" step="1" oninput="updateMoisture(this.value)"/>
+              </div>
+              <div class="slider-footer">
+                <span class="slider-marks" style="flex:1;"><span>10% Dry</span><span>50% Medium</span><span>90% Wet</span></span>
+                <span class="slider-val" id="moisture-val">50 %</span>
+              </div>
+              <div class="hint" id="moisture-hint">Medium moisture — balanced water content</div>
+            </div>
+
+            <button class="btn-analyse" onclick="goToRecommendation()">🤖 Analyse &amp; Get AI Recommendation →</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><div class="card-icon blue">📊</div><div><div class="card-title">Live Input Summary</div><div class="card-subtitle">Updates as you change values</div></div></div>
+          <div class="card-body">
+            <div class="status-row"><span class="status-label">Farmer</span><span class="status-val" id="sum-name">—</span></div>
+            <div class="status-row"><span class="status-label">Soil Type</span><span class="status-val" id="sum-soil">Not selected</span></div>
+            <div class="status-row"><span class="status-label">Temperature</span><span class="status-val green" id="sum-temp">25 °C</span></div>
+            <div class="status-row"><span class="status-label">Temp Category</span><span class="status-val" id="sum-temp-cat">Moderate</span></div>
+            <div class="status-row"><span class="status-label">Moisture</span><span class="status-val blue" id="sum-moisture">50 %</span></div>
+            <div class="status-row"><span class="status-label">Moisture Level</span><span class="status-val" id="sum-moisture-lvl">Medium</span></div>
+            <div class="status-row"><span class="status-label">Ready for AI</span><span id="sum-ready"><span class="pill pill-green" style="display:none;" id="ready-pill"><span class="pill-dot"></span>Ready</span></span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-icon green">ℹ️</div><div><div class="card-title">Soil Guide</div></div></div>
+          <div class="card-body">
+            <div class="status-row"><span class="status-label">🟫 Clay</span><span class="status-val">Rice, Cotton, Sugarcane</span></div>
+            <div class="status-row"><span class="status-label">🏜️ Sandy</span><span class="status-val">Peanut, Watermelon, Millet</span></div>
+            <div class="status-row"><span class="status-label">🌿 Loamy</span><span class="status-val">Tomato, Potato, Soybean</span></div>
+            <div class="status-row"><span class="status-label">Low Moisture</span><span class="status-val">Below 30% — dry conditions</span></div>
+            <div class="status-row"><span class="status-label">High Moisture</span><span class="status-val">Above 70% — wet conditions</span></div>
+            <div class="status-row"><span class="status-label">Ideal Temp</span><span class="status-val">15°C – 35°C for most crops</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var session = JSON.parse(localStorage.getItem('cropai_session') || 'null');
+    if (!session || !session.wallet) window.location.href = 'index.html';
+
+    function shortAddr(a) { return a.slice(0,6)+'...'+a.slice(-4); }
+    document.getElementById('nav-wallet').textContent  = shortAddr(session.wallet);
+    document.getElementById('name-display').textContent = session.name;
+    if (session.nameLockedOnChain) {
+      document.getElementById('name-lock-badge').style.display = 'inline-flex';
+      document.getElementById('name-display').style.color = '#4ade80';
+      document.getElementById('name-display').title = 'This name is permanently bound to your wallet on-chain';
+    }
+    document.getElementById('sum-name').textContent     = session.name;
+
+    var selectedSoil = '';
+
+    function selectSoil(type) {
+      selectedSoil = type;
+      ['Clay','Sandy','Loamy'].forEach(function(s) {
+        document.getElementById('soil-'+s).classList.remove('selected');
+      });
+      document.getElementById('soil-'+type).classList.add('selected');
+      document.getElementById('soil-hint').textContent = '✓ ' + type + ' soil selected';
+      document.getElementById('soil-hint').style.color = '#4ade80';
+      document.getElementById('sum-soil').textContent = type;
+      checkReady();
+    }
+
+    function updateTemp(v) {
+      v = parseInt(v);
+      document.getElementById('temp-val').textContent  = v + ' °C';
+      document.getElementById('sum-temp').textContent  = v + ' °C';
+      var cat = v < 15 ? 'Cold (below 15°C)' : v < 25 ? 'Cool (15-25°C)' : v < 35 ? 'Moderate (25-35°C)' : 'Hot (above 35°C)';
+      var hint = v < 15 ? 'Cold — suitable for wheat, mustard, barley' : v < 25 ? 'Cool — good for peas, tomato, potato' : v < 35 ? 'Warm — ideal for rice, maize, cotton' : 'Hot — drought-resistant crops recommended';
+      document.getElementById('sum-temp-cat').textContent = cat;
+      document.getElementById('temp-hint').textContent    = hint;
+    }
+
+    function updateMoisture(v) {
+      v = parseInt(v);
+      document.getElementById('moisture-val').textContent   = v + ' %';
+      document.getElementById('sum-moisture').textContent   = v + ' %';
+      var lvl  = v < 30 ? 'Low (Dry)'  : v < 60 ? 'Medium' : 'High (Wet)';
+      var hint = v < 30 ? 'Dry — crops that need less water (peanut, sesame)' : v < 60 ? 'Medium — most common crops grow well' : 'Wet — water-loving crops (rice, jute, sugarcane)';
+      document.getElementById('sum-moisture-lvl').textContent = lvl;
+      document.getElementById('moisture-hint').textContent    = hint;
+    }
+
+    function checkReady() {
+      var pill = document.getElementById('ready-pill');
+      if (selectedSoil) {
+        pill.style.display = 'inline-flex';
+      } else {
+        pill.style.display = 'none';
+      }
+    }
+
+    function goToRecommendation() {
+      if (!selectedSoil) {
+        alert('Please select a soil type first.');
+        return;
+      }
+      var temp     = parseInt(document.getElementById('temp-slider').value);
+      var moisture = parseInt(document.getElementById('moisture-slider').value);
+      localStorage.setItem('cropai_input', JSON.stringify({
+        farmerName: session.name,
+        wallet:     session.wallet,
+        soilType:   selectedSoil,
+        temperature: temp,
+        moisture:   moisture
+      }));
+      localStorage.removeItem('cropai_stored');
+      window.location.href = 'recommendation.html';
+    }
+
+    function logout() {
+      localStorage.removeItem('cropai_session');
+      localStorage.removeItem('cropai_input');
+      localStorage.removeItem('cropai_stored');
+      window.location.href = 'index.html';
+    }
+
+    // Restore previous input if available
+    window.addEventListener('load', function() {
+      var prev = JSON.parse(localStorage.getItem('cropai_input') || 'null');
+      if (prev) {
+        if (prev.soilType) selectSoil(prev.soilType);
+        if (prev.temperature) { document.getElementById('temp-slider').value = prev.temperature; updateTemp(prev.temperature); }
+        if (prev.moisture)    { document.getElementById('moisture-slider').value = prev.moisture; updateMoisture(prev.moisture); }
+      }
+    });
+  </script>
+</body>
+</html>

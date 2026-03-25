@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — CropAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0d1117;--card:#161b22;--border:#30363d;
+      --accent:#16a34a;--accent-hover:#15803d;
+      --text:#e6edf3;--muted:#8b949e;--radius:8px;
+    }
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:100%;max-width:440px}
+    .logo-area{text-align:center;margin-bottom:32px}
+    .logo-icon{width:60px;height:60px;background:var(--accent);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px}
+    .logo-area h1{font-size:26px;font-weight:700}
+    .logo-area p{font-size:13px;color:var(--muted);margin-top:5px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px}
+    .card-title{font-size:17px;font-weight:700;margin-bottom:4px}
+    .card-desc{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+    .form-group{margin-bottom:16px}
+    label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+    input[type=text]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-size:14px;color:var(--text);font-family:'Inter',sans-serif;transition:border-color .15s;outline:none}
+    input[type=text]:focus{border-color:var(--accent)}
+    input[type=text].error{border-color:#f85149}
+    input[type=text]:disabled{opacity:.6;cursor:not-allowed;}
+    .wallet-display{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-size:13px;font-family:monospace;color:#4ade80;display:none}
+    .hint{font-size:11px;color:var(--muted);margin-top:5px}
+    .btn{width:100%;padding:11px 20px;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;border:none;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-wallet{background:#f6851b;color:#fff;margin-bottom:10px}
+    .btn-wallet:hover{background:#e2761b}
+    .btn-wallet:disabled{background:#333;color:var(--muted);cursor:not-allowed}
+    .btn-login{background:var(--accent);color:#fff}
+    .btn-login:hover:not(:disabled){background:var(--accent-hover)}
+    .btn-login:disabled{background:#21262d;color:var(--muted);cursor:not-allowed}
+    .alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-top:12px;display:none;line-height:1.5}
+    .alert.err{background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);color:#f85149}
+    .alert.ok{background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.3);color:#4ade80}
+    .alert.info{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.3);color:#60a5fa}
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0;font-size:12px;color:var(--muted)}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+    .steps{margin-top:24px;background:rgba(22,163,74,.06);border:1px solid rgba(22,163,74,.15);border-radius:var(--radius);padding:14px 16px}
+    .steps-title{font-size:12px;font-weight:600;color:#4ade80;margin-bottom:10px}
+    .step-item{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);padding:4px 0}
+    .step-num{width:20px;height:20px;border-radius:50%;background:rgba(22,163,74,.2);color:#4ade80;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .locked-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(22,163,74,.15);color:#4ade80;font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;margin-left:6px}
+    .security-note{margin-top:16px;font-size:11px;color:var(--muted);text-align:center;line-height:1.6}
+    .security-note strong{color:#60a5fa}
+    .net-badge{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;font-size:11px;color:var(--muted)}
+    .net-dot{width:6px;height:6px;border-radius:50%;background:#3fb950;animation:blink 2s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo-area">
+    <div class="logo-icon">🌾</div>
+    <h1>CropAI</h1>
+    <p>AI-Based Crop &amp; Fertilizer Recommendation on Blockchain</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Farmer Login</div>
+    <div class="card-desc">Connect your MetaMask wallet. If your wallet is already registered on-chain, your name will be loaded automatically and cannot be changed.</div>
+
+    <div class="form-group">
+      <label>
+        Your Name
+        <span class="locked-badge" id="locked-badge" style="display:none;">🔒 Locked on-chain</span>
+      </label>
+      <input type="text" id="farmer-name" placeholder="e.g. Ravi Patel — connect wallet first"/>
+      <div class="hint" id="name-hint">Connect MetaMask first — your on-chain name will load automatically.</div>
+    </div>
+
+    <div class="form-group">
+      <label>MetaMask Wallet</label>
+      <button class="btn btn-wallet" id="connect-wallet-btn" onclick="connectMetaMask()">
+        🦊 Connect MetaMask
+      </button>
+      <div class="wallet-display" id="wallet-display">—</div>
+      <div class="hint" id="wallet-hint">Connect MetaMask to verify your identity.</div>
+    </div>
+
+    <div class="alert err"  id="alert-err"></div>
+    <div class="alert ok"   id="alert-ok"></div>
+    <div class="alert info" id="alert-info"></div>
+
+    <div class="divider">then</div>
+
+    <button class="btn btn-login" id="login-btn" onclick="login()" disabled>
+      🌾 Enter CropAI
+    </button>
+
+    <div class="steps">
+      <div class="steps-title">How Wallet-Name Binding Works</div>
+      <div class="step-item"><div class="step-num">1</div><span>Connect MetaMask → app checks on-chain for your name</span></div>
+      <div class="step-item"><div class="step-num">2</div><span>If registered: name is pre-filled and <strong>locked</strong> — identity enforced</span></div>
+      <div class="step-item"><div class="step-num">3</div><span>If new wallet: enter a name — it will be registered permanently</span></div>
+      <div class="step-item"><div class="step-num">4</div><span>One wallet = one name, forever. No impersonation possible.</span></div>
+    </div>
+
+    <div class="security-note">
+      <strong>Security Note:</strong> Name ↔ Wallet binding is enforced by the smart contract.
+      Once your name is registered on-chain, it cannot be changed by anyone — not even you.
+      Session stored in <strong>localStorage</strong> for this demo.
+    </div>
+  </div>
+
+  <div class="net-badge"><span class="net-dot"></span>Ethereum Sepolia Testnet · Chain ID 11155111</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+<script>
+  // ── Contract config ──────────────────────────────────────────────────────
+  const CONTRACT_ADDRESS = '0x1a0d2C957d4225E753B474feCAD93ae85A14A352';
+  const ABI = [
+    // getFarmerName: returns on-chain name for a wallet (empty string if not registered)
+    {"inputs":[{"internalType":"address","name":"_farmer","type":"address"}],"name":"getFarmerName","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},
+    // isNameRegistered: returns true if the wallet already has a locked name
+    {"inputs":[{"internalType":"address","name":"_farmer","type":"address"}],"name":"isNameRegistered","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+    // registerFarmer: called once on first login to lock name to wallet
+    {"inputs":[{"internalType":"string","name":"_name","type":"string"}],"name":"registerFarmer","outputs":[],"stateMutability":"nonpayable","type":"function"}
+  ];
+
+  // ── Redirect if already logged in ───────────────────────────────────────
+  var existing = JSON.parse(localStorage.getItem('cropai_session') || 'null');
+  if (existing && existing.wallet && existing.name) {
+    window.location.href = 'dashboard.html';
+  }
+
+  var connectedWallet  = null;
+  var nameIsLockedOnChain = false;   // true = wallet already has registered name on-chain
+
+  // ── Alert helpers ────────────────────────────────────────────────────────
+  function showAlert(type, msg) {
+    ['err','ok','info'].forEach(function(t) {
+      document.getElementById('alert-'+t).style.display = 'none';
+    });
+    var el = document.getElementById('alert-' + type);
+    el.innerHTML = msg;
+    el.style.display = 'block';
+  }
+  function hideAlerts() {
+    ['err','ok','info'].forEach(function(t) {
+      document.getElementById('alert-'+t).style.display = 'none';
+    });
+  }
+
+  // ── Enable/disable login button ──────────────────────────────────────────
+  function checkReady() {
+    var name  = document.getElementById('farmer-name').value.trim();
+    var ready = name.length > 0 && connectedWallet !== null;
+    document.getElementById('login-btn').disabled = !ready;
+  }
+
+  document.getElementById('farmer-name').addEventListener('input', function() {
+    // If name is locked on-chain, prevent editing
+    if (nameIsLockedOnChain) {
+      var locked = document.getElementById('farmer-name').dataset.lockedValue || '';
+      document.getElementById('farmer-name').value = locked;
+      showAlert('info', '🔒 Your name is permanently bound to this wallet on-chain and cannot be changed.');
+      return;
+    }
+    document.getElementById('farmer-name').classList.remove('error');
+    hideAlerts();
+    checkReady();
+  });
+
+  // ── On-chain name lookup after wallet connect ────────────────────────────
+  async function lookupOnChainName(walletAddress) {
+    try {
+      var provider = new ethers.JsonRpcProvider('https://ethereum-sepolia-rpc.publicnode.com');
+      var contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+
+      var isRegistered = await contract.isNameRegistered(walletAddress);
+      if (isRegistered) {
+        var onChainName = await contract.getFarmerName(walletAddress);
+        if (onChainName && onChainName.length > 0) {
+          // Lock the name field — identity enforced from blockchain
+          var nameInput = document.getElementById('farmer-name');
+          nameInput.value = onChainName;
+          nameInput.dataset.lockedValue = onChainName;
+          nameInput.disabled = true;
+          nameInput.style.color = '#4ade80';
+          nameInput.style.borderColor = '#16a34a';
+
+          nameIsLockedOnChain = true;
+          document.getElementById('locked-badge').style.display = 'inline-flex';
+          document.getElementById('name-hint').textContent = '✓ Name loaded from blockchain — permanently bound to this wallet.';
+          document.getElementById('name-hint').style.color = '#4ade80';
+
+          showAlert('ok', '✅ Welcome back, ' + onChainName + '! Your identity is verified on-chain.');
+          checkReady();
+          return;
+        }
+      }
+
+      // New wallet — no name registered yet
+      nameIsLockedOnChain = false;
+      var nameInput = document.getElementById('farmer-name');
+      nameInput.disabled = false;
+      nameInput.placeholder = 'Enter your name — will be registered on-chain';
+      nameInput.style.color = '';
+      nameInput.style.borderColor = '';
+      document.getElementById('locked-badge').style.display = 'none';
+      document.getElementById('name-hint').textContent = '⚠ New wallet — enter your name. It will be permanently registered on-chain.';
+      document.getElementById('name-hint').style.color = '#d2a520';
+      showAlert('info', 'ℹ New wallet detected. Enter your name — it will be locked to this wallet permanently when you first store a recommendation.');
+
+    } catch(e) {
+      // RPC lookup failed — allow manual entry, contract will enforce at store time
+      console.warn('On-chain lookup failed:', e.message);
+      document.getElementById('name-hint').textContent = '⚠ Could not verify on-chain name (RPC issue). Contract will enforce at store time.';
+      document.getElementById('name-hint').style.color = '#d2a520';
+    }
+  }
+
+  // ── Connect MetaMask ─────────────────────────────────────────────────────
+  async function connectMetaMask() {
+    var btn = document.getElementById('connect-wallet-btn');
+    if (!window.ethereum) {
+      showAlert('err', '⚠ MetaMask not found. Please install the MetaMask extension for Chrome.');
+      return;
+    }
+    try {
+      btn.innerHTML = '<div class="spinner"></div> Connecting...';
+      btn.disabled  = true;
+
+      var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      var chainId  = await window.ethereum.request({ method: 'eth_chainId' });
+
+      if (chainId !== '0xaa36a7') {
+        try {
+          await window.ethereum.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: '0xaa36a7' }]
+          });
+        } catch(e) {
+          showAlert('err', '⚠ Please switch MetaMask to Sepolia Testnet manually.');
+          btn.innerHTML = '🦊 Connect MetaMask';
+          btn.disabled  = false;
+          return;
+        }
+      }
+
+      connectedWallet = accounts[0];
+      var short = connectedWallet.slice(0,6) + '...' + connectedWallet.slice(-4);
+
+      btn.innerHTML = '✓ Connected';
+      btn.style.background = '#166534';
+
+      var display = document.getElementById('wallet-display');
+      display.textContent = connectedWallet;
+      display.style.display = 'block';
+
+      document.getElementById('wallet-hint').textContent = '✓ Wallet connected on Sepolia · ' + short;
+      document.getElementById('wallet-hint').style.color = '#4ade80';
+
+      localStorage.setItem('walletAddress', connectedWallet);
+
+      // FEATURE 1: Look up on-chain name for this wallet
+      btn.innerHTML = '✓ Connected · Checking on-chain identity...';
+      await lookupOnChainName(connectedWallet);
+      btn.innerHTML = '✓ Connected';
+
+    } catch(e) {
+      showAlert('err', '✕ Connection rejected. Please try again.');
+      btn.innerHTML = '🦊 Connect MetaMask';
+      btn.disabled  = false;
+    }
+  }
+
+  // ── Login (save session + enter app) ────────────────────────────────────
+  function login() {
+    var name = document.getElementById('farmer-name').value.trim();
+    if (!name) {
+      showAlert('err', 'Please enter your name.');
+      document.getElementById('farmer-name').classList.add('error');
+      return;
+    }
+    if (!connectedWallet) {
+      showAlert('err', 'Please connect MetaMask first.');
+      return;
+    }
+    // Save session — wallet is identity, name is from on-chain or entered by user
+    localStorage.setItem('cropai_session', JSON.stringify({
+      name:             name,
+      wallet:           connectedWallet,
+      nameLockedOnChain: nameIsLockedOnChain,
+      loginTime:        new Date().toISOString()
+    }));
+    window.location.href = 'dashboard.html';
+  }
+
+  // ── Auto-reconnect if wallet was previously connected ────────────────────
+  window.addEventListener('load', async function() {
+    if (!window.ethereum) return;
+    try {
+      var accounts = await window.ethereum.request({ method: 'eth_accounts' });
+      if (accounts.length) {
+        connectedWallet = accounts[0];
+        var short = connectedWallet.slice(0,6) + '...' + connectedWallet.slice(-4);
+        var btn = document.getElementById('connect-wallet-btn');
+        btn.innerHTML = '✓ Connected · Checking on-chain identity...';
+        btn.style.background = '#166534';
+        btn.disabled = true;
+        document.getElementById('wallet-display').textContent = connectedWallet;
+        document.getElementById('wallet-display').style.display = 'block';
+        document.getElementById('wallet-hint').textContent = '✓ Wallet auto-reconnected · ' + short;
+        document.getElementById('wallet-hint').style.color = '#4ade80';
+        localStorage.setItem('walletAddress', connectedWallet);
+        await lookupOnChainName(connectedWallet);
+        btn.innerHTML = '✓ Connected';
+        checkReady();
+      }
+    } catch(e) { /* silent */ }
+  });
+</script>
+</body>
+</html>

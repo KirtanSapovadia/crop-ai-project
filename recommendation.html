@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recommendation — CropAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0d1117;--card:#161b22;--border:#30363d;--accent:#16a34a;--accent-hover:#15803d;--text:#e6edf3;--muted:#8b949e;--radius:8px}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+    .logo{font-size:17px;font-weight:700;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:8px}
+    .logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px}
+    .nav-links{display:flex;align-items:center;gap:4px}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:var(--radius);transition:all .15s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);background:rgba(255,255,255,.06)}
+    .nav-right{display:flex;align-items:center;gap:10px}
+    .wallet-chip{background:#21262d;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;font-family:monospace;color:#4ade80}
+    .btn-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:var(--radius);font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+    .btn-logout:hover{border-color:#f85149;color:#f85149}
+    .page{max-width:900px;margin:0 auto;padding:48px 24px}
+    .breadcrumb{font-size:12px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .breadcrumb a{color:var(--muted);text-decoration:none}
+    .page-title{font-size:28px;font-weight:700;margin-bottom:6px}
+    .page-desc{font-size:14px;color:var(--muted);margin-bottom:28px}
+
+    .results-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+    @media(max-width:640px){.results-row{grid-template-columns:1fr}}
+    .result-box{border-radius:var(--radius);padding:24px;text-align:center}
+    .result-box.crop{background:rgba(22,163,74,.08);border:1px solid rgba(22,163,74,.3)}
+    .result-box.fert{background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.3)}
+    .rb-icon{font-size:48px;margin-bottom:10px}
+    .rb-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+    .result-box.crop .rb-label{color:#4ade80}
+    .result-box.fert .rb-label{color:#60a5fa}
+    .rb-name{font-size:22px;font-weight:700;margin-bottom:8px}
+    .result-box.crop .rb-name{color:#4ade80}
+    .result-box.fert .rb-name{color:#60a5fa}
+    .rb-reason{font-size:12px;color:var(--muted);line-height:1.6}
+    .conf-wrap{margin-top:14px}
+    .conf-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+    .conf-track{background:rgba(255,255,255,.06);border-radius:4px;height:8px;overflow:hidden}
+    .conf-fill{height:100%;border-radius:4px;transition:width 1s ease}
+    .result-box.crop .conf-fill{background:var(--accent)}
+    .result-box.fert .conf-fill{background:#2563eb}
+
+    .explain-card{background:rgba(210,165,32,.06);border:1px solid rgba(210,165,32,.25);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+    .explain-title{font-size:13px;font-weight:700;color:#d2a520;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .explain-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(210,165,32,.1);font-size:13px}
+    .explain-row:last-child{border-bottom:none}
+    .explain-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+    .explain-text{color:var(--muted);line-height:1.6}
+    .explain-text strong{color:var(--text)}
+
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+    @media(max-width:680px){.two-col{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+    .card-header{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .card-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px}
+    .card-icon.green{background:rgba(22,163,74,.15)}.card-icon.blue{background:rgba(37,99,235,.15)}.card-icon.yellow{background:rgba(210,165,32,.15)}
+    .card-title{font-size:14px;font-weight:600}.card-subtitle{font-size:12px;color:var(--muted);margin-top:1px}
+    .card-body{padding:20px}
+    .status-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .status-row:last-child{border-bottom:none;padding-bottom:0}
+    .status-label{color:var(--muted)}.status-val{font-weight:500;text-align:right;max-width:60%}
+
+    .btn-store{width:100%;padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;border:none;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+    .btn-store.green{background:var(--accent);color:#fff}
+    .btn-store.green:hover:not(:disabled){background:var(--accent-hover)}
+    .btn-store:disabled{background:#21262d;color:var(--muted);cursor:not-allowed}
+    .btn-store.stored{background:#166534;color:#4ade80;border:1px solid #16a34a}
+
+    .btn-back{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:transparent;color:var(--text);border:1px solid var(--border);padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s;text-decoration:none;margin-top:10px}
+    .btn-back:hover{border-color:var(--muted)}
+
+    .tx-status{margin-top:12px;font-size:13px;padding:11px 14px;border-radius:var(--radius);display:none;line-height:1.5}
+    .tx-status.pending{display:flex;align-items:center;gap:10px;background:rgba(210,165,32,.1);border:1px solid rgba(210,165,32,.3);color:#d2a520}
+    .tx-status.ok{display:block;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.3);color:#4ade80}
+    .tx-status.err{display:block;background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);color:#f85149}
+    .tx-status.info{display:block;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.3);color:#60a5fa}
+
+    .spinner{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .no-input{text-align:center;padding:60px 24px;color:var(--muted)}
+    .no-input .ni-icon{font-size:48px;margin-bottom:16px}
+    .no-input h3{font-size:18px;font-weight:600;color:var(--text);margin-bottom:8px}
+    .go-btn{display:inline-block;margin-top:16px;background:var(--accent);color:#fff;padding:10px 24px;border-radius:var(--radius);font-size:14px;font-weight:600;text-decoration:none}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+    .pill-green{background:rgba(22,163,74,.15);color:#4ade80}
+    .pill-blue{background:rgba(37,99,235,.15);color:#60a5fa}
+    .pill-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+    .ml-note{background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.2);border-radius:var(--radius);padding:14px 16px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:16px}
+    .ml-note strong{color:#60a5fa}
+    @media(max-width:600px){nav{padding:0 16px}.nav-links a{display:none}.page{padding:32px 16px}}
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="logo" href="dashboard.html"><div class="logo-icon">🌾</div>CropAI</a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="input.html">Input Data</a>
+      <a href="recommendation.html" class="active">Recommendation</a>
+      <a href="history.html">History</a>
+    </div>
+    <div class="nav-right">
+      <div class="wallet-chip" id="nav-wallet">—</div>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="breadcrumb"><a href="dashboard.html">Home</a> › <a href="input.html">Input</a> › <span>Recommendation</span></div>
+    <div class="page-title">AI Recommendation</div>
+    <div class="page-desc">Based on your farm conditions, our AI recommends the following crop and fertilizer.</div>
+
+    <div id="no-input" style="display:none;">
+      <div class="no-input">
+        <div class="ni-icon">🌱</div>
+        <h3>No Input Data Found</h3>
+        <p>Please go back and enter your farm data first.</p>
+        <a href="input.html" class="go-btn">Enter Farm Data →</a>
+      </div>
+    </div>
+
+    <div id="result-ui" style="display:none;">
+
+      <!-- CROP + FERTILIZER RESULTS -->
+      <div class="results-row">
+        <div class="result-box crop">
+          <div class="rb-icon" id="crop-icon">🌾</div>
+          <div class="rb-label">Recommended Crop</div>
+          <div class="rb-name" id="crop-name">—</div>
+          <div class="rb-reason" id="crop-reason">—</div>
+          <div class="conf-wrap">
+            <div class="conf-label"><span>AI Confidence</span><span id="crop-conf-pct">—%</span></div>
+            <div class="conf-track"><div class="conf-fill" id="crop-conf-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="result-box fert">
+          <div class="rb-icon">🧪</div>
+          <div class="rb-label">Recommended Fertilizer</div>
+          <div class="rb-name" id="fert-name">—</div>
+          <div class="rb-reason" id="fert-reason">—</div>
+          <div class="conf-wrap">
+            <div class="conf-label"><span>Fertilizer Match</span><span id="fert-conf-pct">—%</span></div>
+            <div class="conf-track"><div class="conf-fill" id="fert-conf-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI EXPLAINABILITY CARD -->
+      <div class="explain-card">
+        <div class="explain-title">🧠 Why This Recommendation?</div>
+        <div class="explain-row"><span class="explain-icon">🟫</span><div class="explain-text" id="explain-soil">—</div></div>
+        <div class="explain-row"><span class="explain-icon">🌡️</span><div class="explain-text" id="explain-temp">—</div></div>
+        <div class="explain-row"><span class="explain-icon">💧</span><div class="explain-text" id="explain-moisture">—</div></div>
+        <div class="explain-row"><span class="explain-icon">🌱</span><div class="explain-text" id="explain-crop">—</div></div>
+        <div class="explain-row"><span class="explain-icon">🧪</span><div class="explain-text" id="explain-fert">—</div></div>
+      </div>
+
+      <div class="two-col">
+        <!-- INPUT SUMMARY -->
+        <div class="card">
+          <div class="card-header"><div class="card-icon green">📋</div><div><div class="card-title">Your Input</div><div class="card-subtitle">What you entered</div></div></div>
+          <div class="card-body">
+            <div class="status-row"><span class="status-label">Farmer</span><span class="status-val" id="si-name">—</span></div>
+            <div class="status-row"><span class="status-label">Wallet</span><span class="status-val" style="font-family:monospace;font-size:11px;" id="si-wallet">—</span></div>
+            <div class="status-row"><span class="status-label">Soil Type</span><span class="status-val" id="si-soil">—</span></div>
+            <div class="status-row"><span class="status-label">Temperature</span><span class="status-val" id="si-temp">—</span></div>
+            <div class="status-row"><span class="status-label">Moisture</span><span class="status-val" id="si-moisture">—</span></div>
+            <div class="status-row"><span class="status-label">AI Engine</span><span class="pill pill-green"><span class="pill-dot"></span>Rule-based v2</span></div>
+          </div>
+        </div>
+
+        <!-- BLOCKCHAIN STORE -->
+        <div class="card">
+          <div class="card-header"><div class="card-icon blue">🔗</div><div><div class="card-title">Store on Blockchain</div><div class="card-subtitle">Permanent record on Sepolia</div></div></div>
+          <div class="card-body">
+            <div class="status-row"><span class="status-label">Your Wallet</span><span class="status-val" style="font-family:monospace;font-size:11px;color:#4ade80;" id="store-wallet">—</span></div>
+            <div class="status-row"><span class="status-label">msg.sender</span><span class="status-val" style="font-size:11px;">Your wallet address</span></div>
+            <div class="status-row"><span class="status-label">Network</span><span class="status-val">Sepolia Testnet</span></div>
+            <div class="status-row"><span class="status-label">Gas Fee</span><span class="status-val">~0.001 ETH (you pay)</span></div>
+            <div class="status-row">
+              <span class="status-label">Duplicate Check</span>
+              <!-- FEATURE 3: Clearly communicates per-wallet scope -->
+              <span class="pill pill-green"><span class="pill-dot"></span>Per-wallet enforced</span>
+            </div>
+
+            <button class="btn-store green" id="store-btn" onclick="storeOnChain()">🔗 Store on Blockchain</button>
+            <div class="tx-status" id="tx-status"></div>
+            <a href="input.html" class="btn-back">← Change Input Data</a>
+
+            <div class="ml-note">
+              <strong>🎓 Upgrade to ML:</strong> Replace rule-based logic with a
+              trained Decision Tree (scikit-learn) exported as a JSON model.
+              Load it in JS using ml5.js or brain.js for real machine learning
+              without a Python server.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+  <script>
+    const CONTRACT_ADDRESS = '0x1a0d2C957d4225E753B474feCAD93ae85A14A352';
+
+    // FEATURE 3: ABI includes isDuplicate (already per-wallet in contract via msg.sender hash)
+    // FEATURE 1: ABI includes isNameRegistered + getFarmerName for name binding check
+    const ABI = [
+      {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
+      {
+        "inputs":[
+          {"internalType":"string","name":"_farmerName","type":"string"},
+          {"internalType":"string","name":"_soilType","type":"string"},
+          {"internalType":"uint256","name":"_temperature","type":"uint256"},
+          {"internalType":"uint256","name":"_moisture","type":"uint256"},
+          {"internalType":"string","name":"_crop","type":"string"},
+          {"internalType":"string","name":"_fertilizer","type":"string"},
+          {"internalType":"string","name":"_explanation","type":"string"},
+          {"internalType":"uint256","name":"_confidence","type":"uint256"}
+        ],
+        "name":"storeRecommendation","outputs":[],"stateMutability":"nonpayable","type":"function"
+      },
+      {
+        "inputs":[
+          {"internalType":"string","name":"_soil","type":"string"},
+          {"internalType":"uint256","name":"_temp","type":"uint256"},
+          {"internalType":"uint256","name":"_moisture","type":"uint256"}
+        ],
+        "name":"isDuplicate","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"
+      },
+      // FEATURE 1: Name binding check
+      {"inputs":[{"internalType":"address","name":"_farmer","type":"address"}],"name":"isNameRegistered","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"address","name":"_farmer","type":"address"}],"name":"getFarmerName","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"}
+    ];
+
+    var session = JSON.parse(localStorage.getItem('cropai_session') || 'null');
+    if (!session || !session.wallet) window.location.href = 'index.html';
+
+    function shortAddr(a) { return a.slice(0,6)+'...'+a.slice(-4); }
+    document.getElementById('nav-wallet').textContent   = shortAddr(session.wallet);
+    document.getElementById('store-wallet').textContent = shortAddr(session.wallet);
+
+    var provider, signer, contract;
+    var currentRec  = null;
+    var alreadyStored = !!localStorage.getItem('cropai_stored');
+
+    // ── AI Rule Engine (unchanged) ──────────────────────────────────────────
+    var RULES = [
+      // Clay
+      {soil:'Clay',tMin:5, tMax:15,mMin:10,mMax:40,crop:'Wheat',       fert:'Urea + DAP',           icon:'🌾',
+       cropR:'Wheat grows well in cool, moderately dry clay soil — clay retains the moisture wheat needs during winter.',
+       fertR:'Urea provides essential nitrogen for grain filling. DAP (Di-Ammonium Phosphate) supports strong root development.',
+       soilE:'Clay soil holds nutrients and moisture well, preventing the leaching that starves wheat of key nutrients.',
+       tempE:'Cool temperatures (5–15°C) are ideal for wheat germination and tillering stage.',
+       moistE:'Low to medium moisture prevents waterlogging which is fatal to wheat roots in clay.'},
+      {soil:'Clay',tMin:5, tMax:15,mMin:40,mMax:90,crop:'Mustard',     fert:'SSP + Urea',           icon:'🌼',
+       cropR:'Mustard is a cold-season oil crop that thrives in moist clay — it has strong root systems that break clay.',
+       fertR:'SSP (Single Super Phosphate) promotes root growth. Urea boosts canopy development in cool weather.',
+       soilE:'Moist clay provides the water retention mustard needs during its extended cool growing period.',
+       tempE:'Cold temperatures are essential for mustard — it bolts (seeds prematurely) in warm weather.',
+       moistE:'High moisture in clay gives mustard the consistent water supply needed for oil development in seeds.'},
+      {soil:'Clay',tMin:15,tMax:25,mMin:10,mMax:40,crop:'Cotton',      fert:'NPK 10-26-26',         icon:'🌿',
+       cropR:'Cotton is a warm-season crop that prefers well-drained clay soil with low moisture stress.',
+       fertR:'High phosphorus and potassium NPK 10-26-26 supports boll development and fibre quality.',
+       soilE:'Clay soil supports cotton\'s deep taproot and retains nutrients through the long growing season.',
+       tempE:'Warm temperatures (15–25°C) promote cotton flowering and boll formation.',
+       moistE:'Low moisture conditions encourage cotton roots to go deeper, improving drought tolerance.'},
+      {soil:'Clay',tMin:15,tMax:25,mMin:40,mMax:70,crop:'Maize',       fert:'Urea + Zinc Sulphate', icon:'🌽',
+       cropR:'Maize (corn) grows vigorously in warm, moderately moist clay — clay provides the nutrients maize needs.',
+       fertR:'Urea delivers the high nitrogen maize demands. Zinc Sulphate corrects zinc deficiency common in clay soils.',
+       soilE:'Clay soil holds the nutrients and water that support maize\'s rapid, heavy biomass growth.',
+       tempE:'Moderate warmth promotes fast germination and vegetative growth in maize.',
+       moistE:'Medium moisture ensures steady growth without waterlogging the shallow maize roots.'},
+      {soil:'Clay',tMin:15,tMax:25,mMin:70,mMax:90,crop:'Rice',        fert:'Urea + Potash',        icon:'🌾',
+       cropR:'Rice is the ideal crop for waterlogged clay — it is specifically adapted to flooded conditions.',
+       fertR:'Urea provides nitrogen in split doses. Potash improves grain filling and disease resistance.',
+       soilE:'Clay soil is perfect for rice — its low permeability holds the standing water rice paddies require.',
+       tempE:'Moderate warmth (15–25°C) supports rice tillering and panicle initiation.',
+       moistE:'High moisture (flooded conditions) is essential — rice is one of very few crops that grow in standing water.'},
+      {soil:'Clay',tMin:25,tMax:35,mMin:10,mMax:40,crop:'Soybean',     fert:'Rhizobium + DAP',      icon:'🫘',
+       cropR:'Soybean is a legume crop that fixes nitrogen and grows well in warm, moderately dry clay.',
+       fertR:'Rhizobium bacteria enhance nitrogen fixation in soybean root nodules. DAP provides phosphorus for pods.',
+       soilE:'Clay soil provides the rich mineral environment that boosts soybean yield and protein content.',
+       tempE:'Warm temperatures (25–35°C) are optimal for soybean germination and pod filling.',
+       moistE:'Low to medium moisture prevents root diseases while meeting soybean\'s moderate water needs.'},
+      {soil:'Clay',tMin:25,tMax:35,mMin:40,mMax:70,crop:'Sugarcane',   fert:'NPK 15-15-15 + Urea',  icon:'🎋',
+       cropR:'Sugarcane is a tropical grass crop that produces maximum sucrose in warm, fertile clay soil.',
+       fertR:'Balanced NPK 15-15-15 for initial growth, followed by heavy urea application to drive stalk elongation.',
+       soilE:'Clay soil\'s high nutrient and water retention is ideal for the heavy feeding sugarcane requires.',
+       tempE:'Hot weather accelerates sucrose synthesis and stalk growth in sugarcane.',
+       moistE:'Medium moisture with clay drainage prevents waterlogging while keeping cane hydrated.'},
+      {soil:'Clay',tMin:25,tMax:35,mMin:70,mMax:90,crop:'Jute',        fert:'Urea + SSP',           icon:'🌿',
+       cropR:'Jute is a tropical fibre crop that thrives in hot, flooded clay — producing long, strong fibres.',
+       fertR:'Urea drives the rapid vegetative growth jute requires. SSP provides phosphorus for fibre quality.',
+       soilE:'Waterlogged clay soil is traditional jute growing territory — Bengal delta soils are heavy clay.',
+       tempE:'Hot temperatures (25–35°C) are essential for rapid jute elongation to 3–4 metres.',
+       moistE:'High moisture (near-flooded) is the natural habitat for jute — it grows in monsoon conditions.'},
+      {soil:'Clay',tMin:35,tMax:50,mMin:10,mMax:90,crop:'Sorghum',     fert:'Minimal Urea',         icon:'🌾',
+       cropR:'Sorghum is the most heat-tolerant grain crop — ideal for extreme clay conditions with any moisture.',
+       fertR:'Minimal urea is sufficient since sorghum is efficient in nutrient use in hot conditions.',
+       soilE:'Clay soil retains enough moisture and nutrients for sorghum even in high heat.',
+       tempE:'Above 35°C in clay requires the most heat-tolerant crop — sorghum qualifies.',
+       moistE:'Sorghum tolerates both very dry and very wet conditions in clay soil.'},
+      // Sandy
+      {soil:'Sandy',tMin:5, tMax:15,mMin:10,mMax:90,crop:'Barley',     fert:'DAP + Potash',         icon:'🌾',
+       cropR:'Barley is the most cold-hardy cereal grain — it grows quickly in cool sandy soil.',
+       fertR:'DAP provides phosphorus for root establishment. Potash improves cold hardiness and grain quality.',
+       soilE:'Sandy soil\'s quick drainage suits barley which dislikes wet roots in cool conditions.',
+       tempE:'Cold temperatures are ideal for barley — it is often the first spring crop planted.',
+       moistE:'Sandy soil naturally keeps moisture low — perfect for barley\'s drought tolerance.'},
+      {soil:'Sandy',tMin:15,tMax:25,mMin:10,mMax:40,crop:'Peanut',     fert:'Gypsum + SSP',         icon:'🥜',
+       cropR:'Peanuts (groundnuts) are legumes that grow perfectly in loose, warm, dry sandy soil.',
+       fertR:'Gypsum supplies calcium which is critical for pod fill. SSP provides phosphorus for nodule development.',
+       soilE:'Sandy soil\'s loose texture allows peanut pods to penetrate the soil and develop without obstruction.',
+       tempE:'Warm temperatures (15–25°C) promote peanut flowering and pegging (pod formation).',
+       moistE:'Low moisture in sandy soil prevents the pod rot that kills peanuts in wet conditions.'},
+      {soil:'Sandy',tMin:15,tMax:25,mMin:40,mMax:70,crop:'Millet',     fert:'Urea + Potash',        icon:'🌾',
+       cropR:'Millet is a drought-tolerant cereal that thrives in warm, sandy soil with moderate moisture.',
+       fertR:'Urea provides nitrogen for grain formation. Potash improves water efficiency in sandy soil.',
+       soilE:'Sandy soil suits millet — it is one of the few crops with root systems adapted to sandy conditions.',
+       tempE:'Warm temperatures are optimal for millet germination and tillering.',
+       moistE:'Moderate moisture supports millet without the waterlogging that sandy soil naturally prevents.'},
+      {soil:'Sandy',tMin:15,tMax:25,mMin:70,mMax:90,crop:'Sweet Potato',fert:'NPK 8-16-24',         icon:'🍠',
+       cropR:'Sweet potato forms large tubers in warm, well-drained sandy soil — high moisture aids tuber sizing.',
+       fertR:'Low nitrogen, high phosphorus and potassium NPK 8-16-24 promotes tuber development over foliage.',
+       soilE:'Sandy soil allows sweet potato tubers to expand freely — heavy soils cause misshapen tubers.',
+       tempE:'Warm temperatures (15–25°C) are optimal for sweet potato vine growth and tuber development.',
+       moistE:'High moisture in sandy soil ensures large, sweet tubers without waterlogging the roots.'},
+      {soil:'Sandy',tMin:25,tMax:35,mMin:10,mMax:40,crop:'Watermelon', fert:'Calcium Nitrate + K',  icon:'🍉',
+       cropR:'Watermelon thrives in hot, dry sandy soil — its deep roots find water while the fruit gets maximum sun.',
+       fertR:'Calcium Nitrate prevents blossom end rot and improves cell structure in watermelon fruit.',
+       soilE:'Sandy soil warms up quickly in summer, creating the hot environment watermelons love.',
+       tempE:'Hot temperatures are essential for watermelon sweetness and rapid fruit sizing.',
+       moistE:'Low moisture forces the plant to develop deep roots and concentrates sugar in the fruit.'},
+      {soil:'Sandy',tMin:25,tMax:35,mMin:40,mMax:70,crop:'Sesame',     fert:'Urea + Borax',         icon:'🌱',
+       cropR:'Sesame is an oil-seed crop that performs well in warm, moderately moist sandy soil.',
+       fertR:'Urea provides nitrogen for plant growth. Borax supplies boron which is essential for oil seed quality.',
+       soilE:'Sandy soil provides the excellent drainage sesame needs — it is very sensitive to waterlogging.',
+       tempE:'Hot temperatures promote sesame oil synthesis and seed maturation.',
+       moistE:'Medium moisture balances sesame\'s water needs without causing root problems.'},
+      {soil:'Sandy',tMin:25,tMax:35,mMin:70,mMax:90,crop:'Cowpea',     fert:'Rhizobium + SSP',      icon:'🫘',
+       cropR:'Cowpea is a legume that fixes atmospheric nitrogen and thrives in hot, humid sandy conditions.',
+       fertR:'Rhizobium bacteria enhance nitrogen fixation. SSP provides phosphorus for pod development.',
+       soilE:'Sandy soil with good drainage supports cowpea\'s nitrogen-fixing root nodules.',
+       tempE:'High temperatures are ideal for cowpea — it is a tropical legume crop.',
+       moistE:'High moisture with sandy drainage creates the humid environment cowpea thrives in.'},
+      {soil:'Sandy',tMin:35,tMax:50,mMin:10,mMax:90,crop:'Sorghum',    fert:'Minimal Urea',         icon:'🌾',
+       cropR:'Sorghum is the most heat-tolerant grain crop — recommended for extreme sandy conditions.',
+       fertR:'Minimal urea application is sufficient since sorghum is adapted to nutrient-poor sandy soils.',
+       soilE:'Sandy soil in extreme heat requires a drought-resistant crop — sorghum is the best choice.',
+       tempE:'Above 35°C in sandy soil is very harsh — sorghum is one of few crops that can survive.',
+       moistE:'Sorghum adapts to both dry and wet conditions making it versatile for sandy soils.'},
+      // Loamy
+      {soil:'Loamy',tMin:5, tMax:15,mMin:10,mMax:40,crop:'Peas',       fert:'SSP + Potash',         icon:'🫛',
+       cropR:'Peas are a cool-season legume crop that flourishes in well-drained, fertile loamy soil.',
+       fertR:'SSP provides phosphorus for root nodule development. Potash improves pea pod quality.',
+       soilE:'Loamy soil is the ideal soil — it balances water retention and drainage perfectly for peas.',
+       tempE:'Cool temperatures are essential for pea germination and prevent wilting.',
+       moistE:'Low to moderate moisture in loamy soil prevents root rot while keeping peas hydrated.'},
+      {soil:'Loamy',tMin:5, tMax:15,mMin:40,mMax:90,crop:'Spinach',    fert:'Compost + Urea',       icon:'🥬',
+       cropR:'Spinach is a leafy green vegetable that grows rapidly in cool, moist, nutrient-rich loamy soil.',
+       fertR:'Compost improves soil structure and adds micronutrients. Urea boosts leafy vegetative growth.',
+       soilE:'Loamy soil provides the rich, moist environment that produces large, dark green spinach leaves.',
+       tempE:'Cool temperatures prevent spinach from bolting (going to seed) prematurely.',
+       moistE:'High moisture in loamy soil ensures soft, large, nutritious spinach leaves.'},
+      {soil:'Loamy',tMin:15,tMax:25,mMin:10,mMax:40,crop:'Tomato',     fert:'NPK 19-19-19',         icon:'🍅',
+       cropR:'Tomatoes produce best yield in warm, well-drained loamy soil with balanced nutrients.',
+       fertR:'NPK 19-19-19 provides perfectly balanced nutrition for vegetative growth and heavy fruiting.',
+       soilE:'Loamy soil provides excellent drainage preventing fungal diseases while retaining nutrition for tomatoes.',
+       tempE:'Warm temperatures (15–25°C) are ideal for tomato fruit setting and ripening.',
+       moistE:'Lower moisture with loamy drainage produces sweeter, firmer tomatoes with less splitting.'},
+      {soil:'Loamy',tMin:15,tMax:25,mMin:40,mMax:70,crop:'Potato',     fert:'NPK 15-15-15 + K',     icon:'🥔',
+       cropR:'Potatoes grow excellently in warm, moderately moist loamy soil — loamy texture allows tubers to expand.',
+       fertR:'NPK 15-15-15 provides balanced nutrition. Extra Potassium (K) is critical for starch accumulation in tubers.',
+       soilE:'Loamy soil\'s loose texture allows potato tubers to expand freely, producing large potatoes.',
+       tempE:'Moderate warmth promotes steady potato growth without excessive foliage at the expense of tubers.',
+       moistE:'Medium moisture ensures consistent tuber development without rot.'},
+      {soil:'Loamy',tMin:15,tMax:25,mMin:70,mMax:90,crop:'Brinjal',    fert:'NPK 10-10-10',         icon:'🍆',
+       cropR:'Brinjal (eggplant) thrives in warm, moist loamy soil and produces heavy yields.',
+       fertR:'Low NPK 10-10-10 provides steady nutrition without excessive vegetative growth.',
+       soilE:'Moist loamy soil provides the consistent water and nutrients brinjal needs for continuous fruiting.',
+       tempE:'Warm temperature promotes brinjal fruit development and reduces pest pressure.',
+       moistE:'High moisture ensures brinjal fruits stay large and tender rather than becoming bitter.'},
+      {soil:'Loamy',tMin:25,tMax:35,mMin:10,mMax:40,crop:'Sunflower',  fert:'Urea + Zinc Sulphate', icon:'🌻',
+       cropR:'Sunflowers are oil-producing crops that thrive in hot, dry loamy soil with full sun exposure.',
+       fertR:'Urea provides nitrogen for growth. Zinc Sulphate is essential for sunflower oil quality and seed fill.',
+       soilE:'Loamy soil provides structure for sunflower\'s deep taproot while draining excess water.',
+       tempE:'Hot temperatures promote oil synthesis and seed maturation in sunflower heads.',
+       moistE:'Low moisture concentrates oil in the seeds — drought conditions actually improve oil quality.'},
+      {soil:'Loamy',tMin:25,tMax:35,mMin:40,mMax:70,crop:'Soybean',    fert:'Rhizobium + DAP',      icon:'🫘',
+       cropR:'Soybean is a high-protein legume crop that fixes nitrogen and thrives in warm loamy soil.',
+       fertR:'Rhizobium bacteria fix atmospheric nitrogen. DAP (Di-Ammonium Phosphate) supports pod formation.',
+       soilE:'Loamy soil provides the ideal balanced environment for soybean\'s nitrogen-fixing root system.',
+       tempE:'Warm temperatures between 25–35°C are optimal for soybean germination and pod fill.',
+       moistE:'Medium moisture ensures consistent growth through soybean\'s 90–100 day growing season.'},
+      {soil:'Loamy',tMin:25,tMax:35,mMin:70,mMax:90,crop:'Banana',     fert:'NPK 8-10-10 + Urea',   icon:'🍌',
+       cropR:'Banana is a tropical fruit crop that produces best in hot, humid loamy soil with good drainage.',
+       fertR:'High potassium NPK 8-10-10 with supplemental urea provides the heavy nutrition banana plants need.',
+       soilE:'Loamy soil provides drainage to prevent root disease while retaining enough moisture for bananas.',
+       tempE:'Hot temperatures with humidity are essential for banana bunch development.',
+       moistE:'High moisture is critical for banana — it is a water-intensive crop needing 1500mm+ annually.'},
+      {soil:'Loamy',tMin:35,tMax:50,mMin:10,mMax:90,crop:'Cassava',    fert:'NPK 5-10-15',          icon:'🌿',
+       cropR:'Cassava is an extremely heat-tolerant root crop that produces starchy tubers in hot loamy soil.',
+       fertR:'Low nitrogen, high potassium NPK 5-10-15 promotes root development without excessive foliage.',
+       soilE:'Loamy soil allows cassava\'s large tubers to develop freely in even very hot conditions.',
+       tempE:'Cassava is one of the most heat-tolerant crops — it performs well even above 35°C.',
+       moistE:'Cassava adapts to both dry and wet conditions, making it reliable in hot loamy soil.'}
+    ];
+
+    function calcConfidence(rule, temp, moisture) {
+      var tMid = (rule.tMin + rule.tMax) / 2;
+      var mMid = (rule.mMin + rule.mMax) / 2;
+      var tRange = (rule.tMax - rule.tMin) / 2 || 1;
+      var mRange = (rule.mMax - rule.mMin) / 2 || 1;
+      var tScore = 1 - Math.abs(temp - tMid) / tRange;
+      var mScore = 1 - Math.abs(moisture - mMid) / mRange;
+      var base = 75;
+      var bonus = Math.round(((tScore + mScore) / 2) * 20);
+      return Math.min(99, Math.max(base, base + bonus));
+    }
+
+    function getRecommendation(soil, temp, moisture) {
+      var match = RULES.find(function(r) {
+        return r.soil === soil && temp >= r.tMin && temp < r.tMax && moisture >= r.mMin && moisture <= r.mMax;
+      });
+      if (!match) {
+        return {
+          crop:'Sorghum', fert:'Urea', icon:'🌾', confidence:72,
+          cropR:'Sorghum is recommended as a hardy default crop for unusual conditions.',
+          fertR:'Basic urea fertilizer for nutrient-poor or unusual conditions.',
+          soilE:'Your soil conditions are unusual — sorghum is the most adaptable crop.',
+          tempE:'The temperature is outside typical ranges — sorghum handles extreme conditions.',
+          moistE:'Sorghum tolerates both very dry and very wet conditions.',
+          explanation:'Sorghum selected as default hardy crop for unusual soil/temperature/moisture combination.'
+        };
+      }
+      var conf = calcConfidence(match, temp, moisture);
+      return {
+        crop: match.crop, fert: match.fert, icon: match.icon,
+        confidence: conf, fertConf: Math.max(70, conf - 5),
+        cropR: match.cropR, fertR: match.fertR,
+        soilE: match.soilE, tempE: match.tempE, moistE: match.moistE,
+        explanation: match.soilE + ' ' + match.tempE + ' ' + match.cropR
+      };
+    }
+
+    function setTxStatus(type, msg) {
+      var el = document.getElementById('tx-status');
+      el.className = 'tx-status ' + type;
+      if (type === 'pending') {
+        el.innerHTML = '<div class="spinner"></div><span>' + msg + '</span>';
+      } else { el.textContent = msg; }
+      el.style.display = '';
+    }
+
+    // ── FEATURE 3: Store on-chain with per-wallet duplicate check ───────────
+    async function storeOnChain() {
+      if (alreadyStored) {
+        setTxStatus('info', 'ℹ You already stored this recommendation this session. Go to Input Data to enter new farm conditions.');
+        return;
+      }
+      var inp = JSON.parse(localStorage.getItem('cropai_input') || 'null');
+      if (!inp) { alert('No input data.'); return; }
+      if (!window.ethereum) { alert('MetaMask not found.'); return; }
+
+      var btn = document.getElementById('store-btn');
+      btn.disabled = true;
+
+      try {
+        provider = new ethers.BrowserProvider(window.ethereum);
+        signer   = await provider.getSigner();
+        var signerAddress = await signer.getAddress();
+        contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+
+        // FEATURE 3: isDuplicate checks hash(msg.sender + soil + temp + moisture)
+        // This means: only YOUR wallet's own history is checked — not other users
+        setTxStatus('pending', 'Checking your wallet\'s history for duplicates...');
+        var isDup = await contract.isDuplicate(inp.soilType, inp.temperature, inp.moisture);
+        if (isDup) {
+          setTxStatus('err',
+            '⚠ You already stored this exact soil/temp/moisture combination from your wallet.\n' +
+            'Note: Other farmers CAN store the same values — this check is per-wallet only.\n' +
+            'Go back to Input Data and try different values.'
+          );
+          btn.disabled = false;
+          return;
+        }
+
+        // FEATURE 1: Verify name consistency with on-chain registration
+        setTxStatus('pending', 'Verifying your on-chain identity...');
+        var isRegistered = await contract.isNameRegistered(signerAddress);
+        if (isRegistered) {
+          var onChainName = await contract.getFarmerName(signerAddress);
+          if (onChainName && onChainName !== inp.farmerName) {
+            setTxStatus('err',
+              '⚠ Name mismatch! Your wallet is registered as "' + onChainName + '" on-chain,\n' +
+              'but your session has "' + inp.farmerName + '".\n' +
+              'Please log out and log in again — your registered name will load automatically.'
+            );
+            btn.disabled = false;
+            return;
+          }
+        }
+
+        setTxStatus('pending', 'Waiting for MetaMask confirmation...');
+        var rec = currentRec;
+        var explanation = rec.explanation || rec.cropR;
+
+        var tx = await contract.storeRecommendation(
+          inp.farmerName,
+          inp.soilType,
+          inp.temperature,
+          inp.moisture,
+          rec.crop,
+          rec.fert,
+          explanation,
+          rec.confidence
+        );
+
+        setTxStatus('pending', 'Transaction submitted. Waiting for blockchain confirmation...');
+        await tx.wait();
+
+        setTxStatus('ok',
+          '✅ Successfully stored on Sepolia blockchain!\n' +
+          'Tx Hash: ' + tx.hash.slice(0, 20) + '...\n' +
+          'Your wallet (' + shortAddr(signerAddress) + ') is permanently linked to this record.'
+        );
+        btn.className = 'btn-store stored';
+        btn.textContent = '✓ Stored on Blockchain';
+        btn.disabled = true;
+        alreadyStored = true;
+        localStorage.setItem('cropai_stored', '1');
+
+      } catch(e) {
+        var errMsg = e.reason || e.message || 'Unknown error';
+        // Friendly error for name mismatch from contract
+        if (errMsg.includes('Name mismatch')) {
+          setTxStatus('err', '⚠ Name mismatch rejected by contract. Please log out and log in again to sync your registered name.');
+        } else if (errMsg.includes('already registered')) {
+          setTxStatus('err', '⚠ Name already registered for this wallet. Log out and log in to load your correct name.');
+        } else if (errMsg.includes('Duplicate')) {
+          setTxStatus('err', '⚠ Duplicate rejected by contract. You already stored this soil/temp/moisture combination from your wallet.');
+        } else {
+          setTxStatus('err', '✕ Transaction failed: ' + errMsg);
+        }
+        btn.disabled = false;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('cropai_session');
+      localStorage.removeItem('cropai_input');
+      localStorage.removeItem('cropai_stored');
+      window.location.href = 'index.html';
+    }
+
+    window.addEventListener('load', function() {
+      var inp = JSON.parse(localStorage.getItem('cropai_input') || 'null');
+      if (!inp) { document.getElementById('no-input').style.display = 'block'; return; }
+      document.getElementById('result-ui').style.display = 'block';
+
+      var rec = getRecommendation(inp.soilType, inp.temperature, inp.moisture);
+      currentRec = rec;
+
+      document.getElementById('crop-icon').textContent     = rec.icon;
+      document.getElementById('crop-name').textContent     = rec.crop;
+      document.getElementById('crop-reason').textContent   = rec.cropR;
+      document.getElementById('crop-conf-pct').textContent = rec.confidence + '%';
+      setTimeout(function() { document.getElementById('crop-conf-bar').style.width = rec.confidence + '%'; }, 100);
+
+      document.getElementById('fert-name').textContent    = rec.fert;
+      document.getElementById('fert-reason').textContent  = rec.fertR;
+      var fertConf = rec.fertConf || Math.max(70, rec.confidence - 5);
+      document.getElementById('fert-conf-pct').textContent = fertConf + '%';
+      setTimeout(function() { document.getElementById('fert-conf-bar').style.width = fertConf + '%'; }, 200);
+
+      document.getElementById('explain-soil').innerHTML     = '<strong>Soil — ' + inp.soilType + ':</strong> ' + rec.soilE;
+      document.getElementById('explain-temp').innerHTML     = '<strong>Temperature — ' + inp.temperature + '°C:</strong> ' + rec.tempE;
+      document.getElementById('explain-moisture').innerHTML = '<strong>Moisture — ' + inp.moisture + '%:</strong> ' + rec.moistE;
+      document.getElementById('explain-crop').innerHTML     = '<strong>Why ' + rec.crop + '?</strong> ' + rec.cropR;
+      document.getElementById('explain-fert').innerHTML     = '<strong>Why ' + rec.fert + '?</strong> ' + rec.fertR;
+
+      document.getElementById('si-name').textContent     = inp.farmerName;
+      document.getElementById('si-wallet').textContent   = shortAddr(session.wallet);
+      document.getElementById('si-soil').textContent     = inp.soilType;
+      document.getElementById('si-temp').textContent     = inp.temperature + ' °C';
+      document.getElementById('si-moisture').textContent = inp.moisture + ' %';
+
+      if (alreadyStored) {
+        var btn = document.getElementById('store-btn');
+        btn.className = 'btn-store stored';
+        btn.textContent = '✓ Already Stored — Enter New Data';
+        btn.disabled = false;
+        btn.onclick = function() {
+          setTxStatus('info', 'ℹ This recommendation is already stored. Go to Input Data to enter new farm conditions.');
+        };
+      }
+    });
+  </script>
+</body>
+</html>

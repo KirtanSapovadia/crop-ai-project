@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>History — CropAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0d1117;--card:#161b22;--border:#30363d;--accent:#16a34a;--accent-hover:#15803d;--text:#e6edf3;--muted:#8b949e;--radius:8px}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+    .logo{font-size:17px;font-weight:700;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:8px}
+    .logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px}
+    .nav-links{display:flex;align-items:center;gap:4px}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:var(--radius);transition:all .15s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);background:rgba(255,255,255,.06)}
+    .nav-right{display:flex;align-items:center;gap:10px}
+    .wallet-chip{background:#21262d;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;font-family:monospace;color:#4ade80}
+    .btn-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:var(--radius);font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+    .btn-logout:hover{border-color:#f85149;color:#f85149}
+    .page{max-width:1100px;margin:0 auto;padding:48px 24px}
+    .breadcrumb{font-size:12px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .breadcrumb a{color:var(--muted);text-decoration:none}
+    .page-title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+    .page-title{font-size:28px;font-weight:700}
+    .page-desc{font-size:14px;color:var(--muted);margin-bottom:28px}
+
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+    .stat-val{font-size:24px;font-weight:700;margin-bottom:4px}
+    .stat-val.green{color:#4ade80}.stat-val.blue{color:#60a5fa}.stat-val.yellow{color:#d2a520}.stat-val.purple{color:#a78bfa}
+    .stat-key{font-size:12px;color:var(--muted)}
+
+    .filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+    .search-input{flex:1;min-width:180px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:13px;color:var(--text);font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
+    .search-input:focus{border-color:var(--accent)}
+    .search-input::placeholder{color:var(--muted)}
+    .filter-select{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;color:var(--text);font-family:'Inter',sans-serif;outline:none;cursor:pointer}
+    .filter-select option{background:var(--card)}
+    .btn-refresh{display:flex;align-items:center;gap:6px;background:#21262d;border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s;white-space:nowrap}
+    .btn-refresh:hover{border-color:var(--muted)}
+    .btn-refresh.spinning svg{animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .filter-count{font-size:12px;color:var(--muted);white-space:nowrap}
+
+    .toggle-bar{display:flex;gap:8px;margin-bottom:16px}
+    .toggle-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 16px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+    .toggle-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+    .card-header{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .card-header-left{display:flex;align-items:center;gap:10px}
+    .card-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px}
+    .card-icon.green{background:rgba(22,163,74,.15)}
+    .card-title{font-size:14px;font-weight:600}.card-subtitle{font-size:12px;color:var(--muted);margin-top:1px}
+
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+    th{text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg);white-space:nowrap}
+    td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(255,255,255,.02)}
+    .my-row td:first-child{border-left:2px solid var(--accent)}
+
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+    .pill-green{background:rgba(22,163,74,.15);color:#4ade80}
+    .pill-blue{background:rgba(37,99,235,.15);color:#60a5fa}
+    .pill-yellow{background:rgba(210,165,32,.15);color:#d2a520}
+    .pill-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+    .you-badge{background:rgba(22,163,74,.2);color:#4ade80;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;margin-left:4px}
+
+    .explain-cell{font-size:11px;color:var(--muted);max-width:220px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .conf-mini{display:flex;align-items:center;gap:6px}
+    .conf-mini-bar{width:48px;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;flex-shrink:0}
+    .conf-mini-fill{height:100%;border-radius:3px;background:var(--accent)}
+    .conf-mini-val{font-size:11px;font-weight:600;color:#4ade80;white-space:nowrap}
+
+    /* FEATURE 2: Wallet address cell styling */
+    .wallet-cell{display:flex;flex-direction:column;gap:2px}
+    .wallet-name{font-weight:600;font-size:13px}
+    .wallet-addr{font-family:monospace;font-size:10px;color:var(--muted);letter-spacing:0.02em}
+    .wallet-addr.mine{color:#60a5fa}
+
+    .empty-state{text-align:center;padding:48px 24px;color:var(--muted);font-size:13px}
+    .empty-icon{font-size:36px;margin-bottom:12px}
+
+    .last-updated{font-size:11px;color:var(--muted);text-align:right;margin-bottom:12px}
+
+    .etherscan-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;font-size:13px;margin-bottom:20px}
+    .etherscan-left{display:flex;align-items:center;gap:10px}
+    .e-icon{font-size:20px}
+    .etherscan-left strong{display:block;font-weight:600;margin-bottom:2px}
+    .etherscan-left span{font-size:12px;color:var(--muted)}
+    .btn-etherscan{background:transparent;border:1px solid var(--border);color:var(--text);padding:7px 16px;border-radius:var(--radius);font-size:12px;font-weight:500;text-decoration:none;display:inline-block;font-family:'Inter',sans-serif;transition:border-color .15s}
+    .btn-etherscan:hover{border-color:var(--muted)}
+
+    .spinner-inline{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:#4ade80;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+    @media(max-width:600px){nav{padding:0 16px}.nav-links a{display:none}.page{padding:32px 16px}}
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="logo" href="dashboard.html"><div class="logo-icon">🌾</div>CropAI</a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="input.html">Input Data</a>
+      <a href="recommendation.html">Recommendation</a>
+      <a href="history.html" class="active">History</a>
+    </div>
+    <div class="nav-right">
+      <div class="wallet-chip" id="nav-wallet">—</div>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="breadcrumb"><a href="dashboard.html">Home</a> › <span>History</span></div>
+    <div class="page-title-row">
+      <div class="page-title">Recommendation History</div>
+      <button class="btn-refresh" id="refresh-btn" onclick="loadHistory()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+    </div>
+    <div class="page-desc">All crop recommendations stored on the Sepolia blockchain — wallet addresses are now displayed per record.</div>
+    <div class="last-updated" id="last-updated">Last updated: —</div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val green" id="s-total">—</div><div class="stat-key">Total Records</div></div>
+      <div class="stat-card"><div class="stat-val blue" id="s-mine">—</div><div class="stat-key">My Records</div></div>
+      <div class="stat-card"><div class="stat-val yellow" id="s-farmers">—</div><div class="stat-key">Unique Wallets</div></div>
+      <div class="stat-card"><div class="stat-val purple" id="s-top-crop">—</div><div class="stat-key">Top Crop</div></div>
+    </div>
+
+    <!-- SEARCH + FILTER -->
+    <div class="filter-bar">
+      <input class="search-input" type="text" id="search-input" placeholder="🔍 Search by name, wallet address, or crop..." oninput="applyFilters()"/>
+      <select class="filter-select" id="soil-filter" onchange="applyFilters()">
+        <option value="">All Soils</option>
+        <option value="Clay">Clay</option>
+        <option value="Sandy">Sandy</option>
+        <option value="Loamy">Loamy</option>
+      </select>
+      <select class="filter-select" id="crop-filter" onchange="applyFilters()">
+        <option value="">All Crops</option>
+      </select>
+      <span class="filter-count" id="filter-count"></span>
+    </div>
+
+    <!-- MY / ALL TOGGLE -->
+    <div class="toggle-bar">
+      <button class="toggle-btn active" id="btn-all" onclick="setView('all')">🌍 All Records</button>
+      <button class="toggle-btn" id="btn-mine" onclick="setView('mine')">👤 My Records Only</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-icon green">📜</div>
+          <div><div class="card-title">On-chain Records</div><div class="card-subtitle" id="record-label">Loading from blockchain...</div></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div id="table-area">
+          <div class="empty-state"><span class="spinner-inline"></span>Loading from blockchain...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="etherscan-row">
+      <div class="etherscan-left">
+        <span class="e-icon">🔍</span>
+        <div><strong>Verify on Etherscan</strong><span>All records are publicly verifiable — blockchain is transparent</span></div>
+      </div>
+      <a id="etherscan-link" href="https://sepolia.etherscan.io/address/0x1a0d2C957d4225E753B474feCAD93ae85A14A352" target="_blank" class="btn-etherscan">View Contract ↗</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+  <script>
+    const CONTRACT_ADDRESS = '0x1a0d2C957d4225E753B474feCAD93ae85A14A352';
+
+    // FEATURE 2: ABI updated — getAllRecords now returns farmers (address[]) at index 1
+    // Index mapping: [0]=ids, [1]=farmers, [2]=names, [3]=soils, [4]=temps,
+    //                [5]=moistures, [6]=crops, [7]=fertilizers, [8]=explanations,
+    //                [9]=confidences, [10]=timestamps
+    const ABI = [
+      {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
+      {"inputs":[],"name":"getTotalRecords","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {
+        "inputs":[],
+        "name":"getAllRecords",
+        "outputs":[
+          {"internalType":"uint256[]","name":"ids","type":"uint256[]"},
+          {"internalType":"address[]","name":"farmers","type":"address[]"},
+          {"internalType":"string[]","name":"names","type":"string[]"},
+          {"internalType":"string[]","name":"soils","type":"string[]"},
+          {"internalType":"uint256[]","name":"temps","type":"uint256[]"},
+          {"internalType":"uint256[]","name":"moistures","type":"uint256[]"},
+          {"internalType":"string[]","name":"crops","type":"string[]"},
+          {"internalType":"string[]","name":"fertilizers","type":"string[]"},
+          {"internalType":"string[]","name":"explanations","type":"string[]"},
+          {"internalType":"uint256[]","name":"confidences","type":"uint256[]"},
+          {"internalType":"uint256[]","name":"timestamps","type":"uint256[]"}
+        ],
+        "stateMutability":"view",
+        "type":"function"
+      },
+      {"inputs":[],"name":"getMyRecords","outputs":[{"internalType":"uint256[]","name":"","type":"uint256[]"}],"stateMutability":"view","type":"function"}
+    ];
+
+    var session = JSON.parse(localStorage.getItem('cropai_session') || 'null');
+    if (!session || !session.wallet) window.location.href = 'login.html';
+
+    function shortAddr(a) {
+      if (!a || a === '0x0000000000000000000000000000000000000000') return '—';
+      return a.slice(0,6) + '...' + a.slice(-4);
+    }
+    function formatTime(ts) {
+      var d = new Date(Number(ts) * 1000);
+      return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    }
+
+    document.getElementById('nav-wallet').textContent = shortAddr(session.wallet);
+
+    var allRecords  = [];
+    var myIds       = new Set();
+    var currentView = 'all';
+
+    function setView(v) {
+      currentView = v;
+      document.getElementById('btn-all').classList.toggle('active',  v === 'all');
+      document.getElementById('btn-mine').classList.toggle('active', v === 'mine');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      var search     = document.getElementById('search-input').value.toLowerCase().trim();
+      var soilFilter = document.getElementById('soil-filter').value;
+      var cropFilter = document.getElementById('crop-filter').value;
+
+      var filtered = allRecords.filter(function(r) {
+        if (currentView === 'mine' && !myIds.has(r.id)) return false;
+        if (soilFilter && r.soil !== soilFilter) return false;
+        if (cropFilter && r.crop !== cropFilter) return false;
+        if (search) {
+          var walletLower = (r.wallet || '').toLowerCase();
+          var nameLower   = r.name.toLowerCase();
+          var cropLower   = r.crop.toLowerCase();
+          var fertLower   = r.fert.toLowerCase();
+          if (!nameLower.includes(search) && !cropLower.includes(search) &&
+              !fertLower.includes(search) && !walletLower.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filter-count').textContent   = filtered.length + ' of ' + allRecords.length + ' records';
+      document.getElementById('record-label').textContent   = filtered.length + ' records shown';
+      renderTable(filtered);
+    }
+
+    function renderTable(rows) {
+      var area = document.getElementById('table-area');
+      if (!rows.length) {
+        area.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div>No records match your search. Try different filters.</div>';
+        return;
+      }
+
+      var myWallet = (session.wallet || '').toLowerCase();
+
+      var tableRows = rows.map(function(r) {
+        var isMe    = myIds.has(r.id);
+        var conf    = Number(r.confidence);
+        var confBar = Math.max(0, Math.min(100, conf));
+
+        // FEATURE 2: Display real wallet address from on-chain data
+        var walletAddr = r.wallet || '';
+        var isMyWallet = walletAddr.toLowerCase() === myWallet;
+        var addrDisplay = walletAddr
+          ? '<span class="wallet-addr ' + (isMyWallet ? 'mine' : '') + '" title="' + walletAddr + '">' + shortAddr(walletAddr) + '</span>'
+          : '<span class="wallet-addr" style="color:#f85149">—</span>';
+
+        return '<tr class="' + (isMe ? 'my-row' : '') + '">' +
+          '<td style="color:var(--muted);font-size:12px;width:32px;">' + (r.id + 1) + '</td>' +
+          '<td><div class="wallet-cell"><span class="wallet-name">' + r.name + (isMe ? '<span class="you-badge">YOU</span>' : '') + '</span>' + addrDisplay + '</div></td>' +
+          '<td>' + r.soil + '</td>' +
+          '<td>' + r.temp + ' °C</td>' +
+          '<td>' + r.moisture + ' %</td>' +
+          '<td><span class="pill pill-green"><span class="pill-dot"></span>' + r.crop + '</span></td>' +
+          '<td><span class="pill pill-blue"><span class="pill-dot"></span>' + r.fert + '</span></td>' +
+          '<td><div class="conf-mini"><div class="conf-mini-bar"><div class="conf-mini-fill" style="width:' + confBar + '%"></div></div><span class="conf-mini-val">' + conf + '%</span></div></td>' +
+          '<td><div class="explain-cell">' + (r.explanation || '—') + '</div></td>' +
+          '<td style="color:var(--muted);font-size:12px;white-space:nowrap;">' + formatTime(r.timestamp) + '</td>' +
+        '</tr>';
+      }).join('');
+
+      area.innerHTML = '<table>' +
+        '<thead><tr><th>#</th><th>Farmer / Wallet</th><th>Soil</th><th>Temp</th><th>Moisture</th><th>Crop</th><th>Fertilizer</th><th>Confidence</th><th>Explanation</th><th>Date</th></tr></thead>' +
+        '<tbody>' + tableRows + '</tbody>' +
+      '</table>';
+    }
+
+    function populateCropFilter(records) {
+      var crops = [...new Set(records.map(function(r) { return r.crop; }))].sort();
+      var sel   = document.getElementById('crop-filter');
+      // Clear dynamic options (keep first "All Crops")
+      while (sel.options.length > 1) sel.remove(1);
+      crops.forEach(function(c) {
+        var opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    function loadHistory() {
+      var btn = document.getElementById('refresh-btn');
+      btn.classList.add('spinning');
+      document.getElementById('table-area').innerHTML = '<div class="empty-state"><span class="spinner-inline"></span>Loading from blockchain...</div>';
+
+      var provider = window.ethereum
+        ? new ethers.BrowserProvider(window.ethereum)
+        : new ethers.JsonRpcProvider('https://ethereum-sepolia-rpc.publicnode.com');
+      var contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+
+      // FEATURE 3 (frontend): getMyRecords uses connected wallet — per-wallet scope
+      var myRecordsPromise = window.ethereum
+        ? (new ethers.BrowserProvider(window.ethereum)).getSigner()
+            .then(function(signer) {
+              return new ethers.Contract(CONTRACT_ADDRESS, ABI, signer).getMyRecords();
+            })
+            .catch(function() { return []; })
+        : Promise.resolve([]);
+
+      Promise.all([contract.getAllRecords(), myRecordsPromise])
+      .then(function(results) {
+        var res  = results[0];
+        var mine = results[1];
+
+        myIds = new Set(Array.from(mine).map(function(id) { return Number(id); }));
+
+        var count = res[0].length;  // ids array length
+
+        // FEATURE 2: Map index positions to match updated getAllRecords() return order:
+        // res[0]=ids, res[1]=farmers(address[]), res[2]=names, res[3]=soils,
+        // res[4]=temps, res[5]=moistures, res[6]=crops, res[7]=fertilizers,
+        // res[8]=explanations, res[9]=confidences, res[10]=timestamps
+        allRecords = Array.from(res[0]).map(function(id, i) {
+          return {
+            id:          Number(id),
+            wallet:      res[1][i] || '',        // ← FIXED: real wallet address from chain
+            name:        res[2][i],
+            soil:        res[3][i],
+            temp:        Number(res[4][i]),
+            moisture:    Number(res[5][i]),
+            crop:        res[6][i],
+            fert:        res[7][i],
+            explanation: res[8][i],
+            confidence:  Number(res[9][i]),
+            timestamp:   res[10][i]
+          };
+        }).reverse();
+
+        // Stats
+        document.getElementById('s-total').textContent = count;
+        document.getElementById('s-mine').textContent  = myIds.size;
+
+        // FEATURE 2: Count unique wallets (not just names — names could theoretically repeat)
+        var uniqueWallets = new Set(
+          allRecords
+            .map(function(r) { return (r.wallet || '').toLowerCase(); })
+            .filter(function(w) { return w && w !== '0x0000000000000000000000000000000000000000'; })
+        ).size;
+        document.getElementById('s-farmers').textContent = uniqueWallets;
+
+        var cropCount = {};
+        allRecords.forEach(function(r) { cropCount[r.crop] = (cropCount[r.crop] || 0) + 1; });
+        var topCrop = Object.keys(cropCount).sort(function(a,b) { return cropCount[b] - cropCount[a]; })[0] || '—';
+        document.getElementById('s-top-crop').textContent = topCrop;
+
+        populateCropFilter(allRecords);
+        applyFilters();
+
+        document.getElementById('last-updated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+        btn.classList.remove('spinning');
+      })
+      .catch(function(e) {
+        console.error(e);
+        btn.classList.remove('spinning');
+        document.getElementById('table-area').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div>Failed to load: ' + e.message + '</div>';
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('cropai_session');
+      localStorage.removeItem('cropai_input');
+      localStorage.removeItem('cropai_stored');
+      window.location.href = 'login.html';
+    }
+
+    window.addEventListener('load', function() {
+      if (window.ethereum) {
+        window.ethereum.request({ method: 'eth_accounts' }).then(function(a) {
+          if (a.length) { localStorage.setItem('walletAddress', a[0]); }
+        });
+      }
+      loadHistory();
+    });
+  </script>
+</body>
+</html>
